@@ -102,6 +102,8 @@ button.marco:active { background: #e9e4d0; }
 .b small { display: block; font: .88rem var(--c); opacity: .85; margin-top: .15rem; }
 .b.on { background: #4b2a1c; color: #f3d98a; }
 .b.gr { flex: 1 1 8rem; }
+.term { font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; background: none; border: 0; padding: .2em 0; margin: -.2em 0; text-align: inherit; text-decoration: underline dotted var(--rojo) .1em; text-underline-offset: .2em; cursor: pointer; }
+.regla { font-size: 1.2rem; } .regla p { margin-bottom: .6rem; } .regla ol { padding-left: 1.6rem; margin-bottom: .6rem; }
 .ayuda { font-size: 1.02rem; color: #4d4736; border-left: .2rem solid var(--oro2); padding: .1rem 0 .1rem .8rem; margin-bottom: .6rem; }
 .acciones { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.6rem, 1fr)); gap: .5rem; margin-top: .3rem; }
 .acciones .b { text-align: left; font-size: 1.1rem; padding: .45rem .8rem; min-height: 3.2rem; }

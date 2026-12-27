@@ -177,6 +177,7 @@
     W.anotar(S, `Sombra: ${o.texto.t}.`);
     O.hacer(S, { ...o.datos, ...extra }, o);
     if (O.mapa) W.cambio(S, 'sombra');
+    if (o.orden === 'entrarRegionCom') S.hechos.entraRegionCom = { v: false }; // ya hay un ejército ahí
     W.azar(S); // renueva los desempates
     S.accion = o.segundo && !ataca ? { segundo: true, desde: o.desde } : null;
     if (ataca) { S.accion = null; W.iniciarBatalla(S, { atacante: 'S', objetivo: o.datos.objetivo || null, rondas: o.datos.rondas, noCesa: o.datos.noCesa }); }

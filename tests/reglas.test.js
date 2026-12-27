@@ -173,3 +173,18 @@ test('El Daño de Durin se usa desde la mesa y sale del juego', () => {
 test('si el Servidor guardado no puede entrar, el bot no se traba', () => {
   const S = mesa('M', 'M', (s) => { guerra(s, 'isengard', 'sauron', 'sureste'); s.pl.voluntad = 1; }); W.noSePuede(S, manda(S, 'servidorReservado')); W.confirmar(S, manda(S, 'descartarReservado')); eq(S.dados[0].usado, true);
 });
+test('después de llevar un ejército a la Comunidad, el segundo movimiento no lo vuelve a preguntar', () => {
+  const S = mesa('C', 'A', (s) => { s.com.lugar = 'acebeda'; s.caza = 3; }); let p;
+  while ((p = W.pendiente(S)).tipo === 'pregunta' && p.k !== 'entraRegionCom') W.responder(S, p.k, p.forma === 'sn' ? false : []);
+  eq(p.k, 'entraRegionCom'); W.responder(S, 'entraRegionCom', true); const o = W.pendiente(S); eq(o.orden, 'entrarRegionCom'); W.confirmar(S, o);
+  p = W.pendiente(S); eq(p.k, 'fusion'); eq(S.accion.segundo, true); W.responder(S, 'fusion', true); const d = W.pendiente(S); eq(d.orden, 'unir'); eq(d.esSegundo, true);
+});
+test('diccionario: marca los términos de las preguntas y todas sus claves existen', () => {
+  const S = W.nuevaPartida({ semilla: 1 }), usados = new Set();
+  for (const H of Object.values(W.HECHOS)) W.marcarTerminos(H.txt + ' ' + (H.ayuda || ''), (k, m) => { ok(W.GLOSARIO[k]); usados.add(k); return m; });
+  for (const k of ['objetivo', 'movil', 'amenaza', 'expuesto', 'cercano', 'valor', 'guerra']) ok(usados.has(k), k);
+  const m = []; W.marcarTerminos('¿Hay algún ejército móvil que pueda mover hacia su objetivo más cercano, o un objetivo expuesto?', (k, t) => { m.push(k + ':' + t); return t; });
+  deq(m, ['movil:ejército móvil', 'objetivo:objetivo', 'cercano:más cercano', 'expuesto:objetivo expuesto']);
+  for (const g of Object.values(W.GLOSARIO)) for (const x of [...g.d, ...(g.d2 || [])]) eq(/undefined|NaN/.test(typeof x === 'function' ? x(S) : x), false);
+  ok(W.objetivosTexto(S).startsWith('Baluartes: ')); ok(!W.objetivosTexto(S).includes('Ciudades')); W.activarNacion(S, 'gondor'); ok(W.objetivosTexto(S).includes('Pelargir'));
+});

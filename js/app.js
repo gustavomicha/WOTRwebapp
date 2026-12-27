@@ -37,9 +37,12 @@
   const dado = (bando, c, o = {}) => `<${o.a ? 'button' : 'span'} class="dado ${o.c || ''}" ${o.a ? `data-a="${o.a}" data-v="${o.v}"` : ''} ${o.st ? `style="${o.st}"` : ''} aria-label="${(bando === 'S' ? W.CARA_N : CARA_PL)[c]}"><img src="img/dados/${bando}_${c}.webp" alt=""></${o.a ? 'button' : 'span'}>`;
   const cuenta = (k, v, min = 0, max = 99) => `<span class="cuenta"><button data-a="menos" data-v="${k}" data-min="${min}" aria-label="Menos">−</button><b>${v}</b><button data-a="mas" data-v="${k}" data-max="${max}" aria-label="Más">+</button></span>`;
   const carta = (id) => `<button data-a="zoom" data-v="img/cartas/${id}.webp" aria-label="Ampliar ${e(W.CARTAS[id].n)}"><img class="carta" src="img/cartas/${id}.webp" alt="${e(W.CARTAS[id].n)}"></button>`;
-  const prio = (t, l) => (l && l.length ? `<div class="prio"><h3>${t}</h3><ol>${l.map((x) => `<li>${e(x)}</li>`).join('')}</ol></div>` : '');
+  // Texto con los términos del diccionario tocables. Cada pantalla marca cada término una vez.
+  let vistos = new Set();
+  const gl = (t) => W.marcarTerminos(e(t), (k, m) => `<button class="term" data-a="regla" data-v="${k}">${m}</button>`, vistos);
+  const prio = (t, l) => (l && l.length ? `<div class="prio"><h3>${t}</h3><ol>${l.map((x) => `<li>${gl(x)}</li>`).join('')}</ol></div>` : '');
   const escena = (cls, cap, t, cuerpo, pie) => `<section class="escena ${cls}"><div class="cima"><div class="cap">${cap}</div>${cls === 'som' && !U.pantalla ? `<span>${calcular()}${porque()}</span>` : ''}</div><h2>${t}</h2>${cuerpo}<div class="pie">${pie}</div></section>`;
-  const parr = (l) => (l || []).map((x) => `<p>${e(x)}</p>`).join('');
+  const parr = (l) => (l || []).map((x) => `<p>${gl(x)}</p>`).join('');
   const lug = (k, o = {}) => { const A = S.asent[k], D = W.region(k); return `<button class="ficha ${o.c || ''} ${A && A.dueno === 'S' && !o.sinColor ? 'som' : ''} ${A && A.asedio ? 'ase' : ''}" data-a="${o.a}" data-v="${k}">${A ? `<img src="img/lugares/${k}.webp" alt="">` : ''}<span>${e(D.n)}</span>${o.s ? `<small>${o.s}</small>` : ''}</button>`; };
 
   // --- Columnas ---
@@ -76,7 +79,7 @@
 
   // --- Centro: lo que toca ahora ---
   function centro() {
-    const p = W.pendiente(S); U.p = p;
+    const p = W.pendiente(S); U.p = p; vistos = new Set();
     if (U.pantalla) return PANTALLAS[U.pantalla](p);
     if (p.tipo === 'inicio') return S.turno === 0
       ? escena('', 'Preparación', 'Todo listo para partir', '<p>Armá el tablero como indica el reglamento. Dejá en la caja los mazos y los dados de Acción de la Sombra: los lleva la app.</p><p>Las cartas y los dados de los Pueblos Libres, la Búsqueda y los combates se juegan en la mesa.</p>', b('turno', 'Empezar el turno 1', { c: 'p' }))
@@ -97,29 +100,32 @@
   const porque = () => b('abrir', '¿Por qué?', { v: 'porque', c: 'mini' });
   const calcular = () => b('abrir', 'Calcular valores', { v: 'calc', c: 'mini' });
   function pregunta(p) {
-    const cap = S.batalla ? `Batalla · ronda ${S.batalla.ronda}` : 'La Sombra observa', prev = !S.batalla && S.previas ? S.previas[p.k] : undefined;
-    const ay = p.ayuda ? `<p class="ayuda">${e(p.ayuda)}</p>` : '';
+    const cap = S.batalla ? `Batalla · ronda ${S.batalla.ronda}` : S.accion && S.accion.segundo ? gl('La Sombra observa · segundo movimiento') : 'La Sombra observa', prev = !S.batalla && S.previas ? S.previas[p.k] : undefined;
+    const tit = gl(p.txt), nota = (t, x) => `<p class="ayuda"><b>${t}</b> ${gl(x)}</p>`;
+    const ay = (S.accion && S.accion.segundo ? nota('Mismo dado.', 'El dado de Ejército mueve dos ejércitos. Falta el segundo, que tiene que ser otro.') : '') + (p.ayuda ? `<p class="ayuda">${gl(p.ayuda)}</p>` : '')
+      + (S.batalla || p.forma === 'obj' || !/objetivo/.test(p.txt + (p.ayuda || '')) ? '' : nota('Objetivos hoy.', W.objetivosTexto(S)))
+      + (S.turno === 1 && !S.batalla ? (p.k === 'fusion' ? nota('Tablero inicial.', W.INICIO.unir) : /móvil/.test(p.txt) ? nota('Tablero inicial.', W.INICIO.movil) : '') : '');
     if (p.junto) {
       const J = W.HECHOS[p.junto];
-      return escena('som', cap, '¿Hay alguna amenaza o algún objetivo expuesto?', `<p class="ayuda"><b>Amenaza.</b> ${e(p.ayuda)}</p><p class="ayuda"><b>Expuesto.</b> ${e(J.ayuda)}</p>`,
+      return escena('som', cap, gl('¿Hay alguna amenaza o algún objetivo expuesto?'), `<p class="ayuda"><b>Amenaza.</b> ${gl(p.ayuda)}</p><p class="ayuda"><b>Expuesto.</b> ${gl(J.ayuda)}</p>`,
         b('dos', 'Nada', { v: '00', c: 'gr p' }) + b('dos', 'Hay amenaza', { v: '10', c: 'gr' }) + b('dos', 'Hay expuesto', { v: '01', c: 'gr' }) + b('dos', 'Las dos cosas', { v: '11', c: 'gr' }));
     }
-    if (p.forma === 'sn') return escena('som', cap, e(p.txt), ay, [['No', 0], ['Sí', 1]].map(([t, v]) => b('sn', t, { v, c: 'gr' + (prev === !!v ? ' antes' : ''), s: prev === !!v ? 'como la última vez' : '' })).join(''));
-    if (p.forma === 'num') return escena('som', cap, e(p.txt), ay, p.opciones.map((n) => b('num', n === 2 ? '2 o más' : n, { v: n, c: 'gr' })).join(''));
+    if (p.forma === 'sn') return escena('som', cap, tit, ay, [['No', 0], ['Sí', 1]].map(([t, v]) => b('sn', t, { v, c: 'gr' + (prev === !!v ? ' antes' : ''), s: prev === !!v ? 'como la última vez' : '' })).join(''));
+    if (p.forma === 'num') return escena('som', cap, tit, ay, p.opciones.map((n) => b('num', n === 2 ? '2 o más' : n, { v: n, c: 'gr' })).join(''));
     const sel = U.f.sel || [];
     const f = p.forma === 'obj' ? [...p.opciones].sort((a, z) => W.rango(S, a) - W.rango(S, z)).map((k) => lug(k, { a: 'elige', c: sel.includes(k) ? 'on' : '', sinColor: true, s: S.asent[k].asedio ? 'asediado' : '' })).join('')
       : p.opciones.map((n) => `<button class="ficha ${sel.includes(n) ? 'on' : ''}" data-a="elige" data-v="${n}"><img src="img/naciones/${n}.webp" alt=""><span>${W.NACIONES[n].n}</span></button>`).join('');
-    return escena('som', cap, e(p.txt), `${ay}<div class="fichas">${f}</div>`, b('elegidos', sel.length ? 'Listo' : 'Ninguno', { c: 'p gr', s: sel.length ? sel.map((k) => (W.NACIONES[k] ? W.NACIONES[k].n : nombre(k))).join(', ') : '' }));
+    return escena('som', cap, tit, `${ay}<div class="fichas">${f}</div>`, b('elegidos', sel.length ? 'Listo' : 'Ninguno', { c: 'p gr', s: sel.length ? sel.map((k) => (W.NACIONES[k] ? W.NACIONES[k].n : nombre(k))).join(', ') : '' }));
   }
 
   const MUEVE = ['ocuparTodo', 'ocuparUna', 'haciaExpuesto', 'avanzarMovil', 'moverCualquiera', 'unir', 'haciaAmenaza'];
   function orden(p) {
     const T = p.texto, pg = p.pago, c = pg && !pg.gratis && S.dados[pg.i] ? S.dados[pg.i].c : null;
     const paga = c ? `<p class="fila" style="justify-content:flex-start;align-items:center">${dado('S', pg.anillo ? pg.t : c)}<span>${pg.anillo ? `Gasta un Anillo Élfico: cambia ${W.CARA_N[c]} por ${W.CARA_N[pg.t]}` : pg.mensajero ? 'Usa Alistar como Ejército (Emisario de la Torre Oscura)' : `Usa un dado de ${W.CARA_N[c]}`}</span></p>` : '';
-    const cu = `${paga}<div class="pasosO">${parr(T.p)}</div>${prio(T.prioT || 'Si hay más de una opción, en este orden', T.prio)}${(T.grupos || []).map((g) => prio(e(g.t), g.prio)).join('')}`;
+    const cu = `${paga}<div class="pasosO">${parr(T.p)}</div>${prio(T.prioT || 'Si hay más de una opción, en este orden', T.prio)}${(T.grupos || []).map((g) => prio(e(g.t), g.prio)).join('')}${S.turno === 1 && p.orden === 'unir' ? `<p class="ayuda"><b>Tablero inicial.</b> ${gl(W.INICIO.unir)}</p>` : ''}`;
     const ataca = p.datos && p.datos.puedeAtacar && !p.ataca;
     const conq = MUEVE.includes(p.orden) && !p.ataca || (T.carta && ataca);
-    return escena('som', p.esSegundo ? 'La Sombra · segundo movimiento, con otro ejército' : 'Acción de la Sombra', e(T.t), T.carta ? `<div class="conCarta"><div>${cu}</div>${carta(T.carta)}</div>` : cu,
+    return escena('som', p.esSegundo ? gl('La Sombra · segundo movimiento, con otro ejército') : 'Acción de la Sombra', gl(T.t), T.carta ? `<div class="conCarta"><div>${cu}</div>${carta(T.carta)}</div>` : cu,
       b('hecho', p.ataca ? 'Resolver la batalla' : 'Hecho', { c: 'p gr' }) + (ataca ? b('ataco', 'Atacó', { c: 'gr', s: 'a un ejército en el camino' }) : '') + (conq ? b('pantalla', 'Conquistó…', { v: 'conquisto', c: 'gr' }) : '')
       + (p.orden === 'pasar' || p.orden === 'descartarDado' || p.orden === 'descartarReservado' ? '' : b('nose', 'No se puede', { c: 'gr' })));
   }
@@ -218,6 +224,12 @@
     instalar: () => vent('Instalar como app', `<div class="pasosO">${/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
       ? '<p>1. Abrí esta página en Safari.</p><p>2. Tocá el botón Compartir.</p><p>3. Elegí «Agregar a inicio».</p>'
       : '<p>1. Abrí esta página en Chrome.</p><p>2. Tocá el menú ⋮.</p><p>3. Elegí «Instalar app» o «Agregar a la pantalla principal».</p>'}</div><p class="gris" style="margin-top:1rem">Queda un ícono en la pantalla de inicio. La partida guardada es la misma.</p>`),
+    reglas: () => {
+      vistos = new Set([U.regla]);
+      const g = W.GLOSARIO[U.regla], t = (x) => { const s = typeof x === 'function' ? x(S) : x; return s ? `<p>${gl(s)}</p>` : ''; };
+      if (g) return vent(g.t, `<div class="regla">${g.d.map(t).join('')}${g.ol ? `<ol>${g.ol.map((x) => `<li>${gl(x)}</li>`).join('')}</ol>` : ''}${(g.d2 || []).map(t).join('')}</div><div class="lista" style="margin-top:1rem">${b('regla', 'Todas las reglas', { v: '' })}</div>`);
+      return vent('Diccionario de reglas', `<div class="fichas" style="grid-template-columns:repeat(auto-fill,minmax(15rem,1fr))">${Object.keys(W.GLOSARIO).sort((x, y) => W.GLOSARIO[x].t.localeCompare(W.GLOSARIO[y].t, 'es')).map((k) => b('regla', e(W.GLOSARIO[k].t), { v: k })).join('')}</div>`);
+    },
     menu: () => vent('Menú', `<div class="lista" style="flex-direction:column;align-items:stretch">${b('abrir', 'Valor de los ejércitos', { v: 'calc' })}${b('exportar', 'Guardar una copia de la partida')}${b('importar', 'Cargar una copia')}${b('pantallaCompleta', 'Pantalla completa')}${instalada() ? '' : b('instalar', 'Instalar como app')}${U.f.seguro ? b('nueva', 'Sí, abandonar esta partida', { c: 'p' }) : b('campo', 'Nueva partida', { v: 'seguro' })}</div><p class="gris" style="margin-top:1rem">Queller es de Quitch (CC BY-NC 4.0). Guerra del Anillo © Ares Games. Ilustraciones de John Howe. Ayuda no oficial para quienes tienen el juego.</p>`),
   };
 
@@ -232,7 +244,7 @@
       $('app').innerHTML = `<main class="portada"><div class="arte" style="background-image:url(img/arte/${s ? 'rey_brujo' : 'gandalf'}.webp)"></div><div class="txt"><h1>${s ? 'La Sombra cubre la Tierra Media' : 'Los Pueblos Libres triunfan'}</h1><p style="font-size:1.35rem">En el turno ${S.turno}, ${e(S.ganador.motivo)}.</p><div class="lista">${b('nueva', 'Nueva partida', { c: 'p' })}${b('abrir', 'Registro', { v: 'registro' })}${b('deshacer', 'Deshacer')}</div></div></main>`;
     } else {
       const col = [...document.querySelectorAll('.col')].map((c) => c.scrollTop), esc = document.querySelector('.escena'), y = esc && U.mismo ? esc.scrollTop : 0;
-      $('app').innerHTML = `<div class="mesa"><header class="banda"><h1>Guerra del Anillo ${S.turno ? `<small>· Turno ${S.turno}</small>` : ''}</h1><button class="bt" data-a="deshacer" ${hist.length ? '' : 'disabled'}>Deshacer</button><button class="bt" data-a="abrir" data-v="registro">Registro</button><button class="bt" data-a="abrir" data-v="menu">Menú</button></header><div class="cols">${izquierda()}<main class="centro">${tiraDados()}${centro()}</main>${derecha()}</div></div>`;
+      $('app').innerHTML = `<div class="mesa"><header class="banda"><h1>Guerra del Anillo ${S.turno ? `<small>· Turno ${S.turno}</small>` : ''}</h1><button class="bt" data-a="deshacer" ${hist.length ? '' : 'disabled'}>Deshacer</button><button class="bt" data-a="regla" data-v="">Reglas</button><button class="bt" data-a="abrir" data-v="registro">Registro</button><button class="bt" data-a="abrir" data-v="menu">Menú</button></header><div class="cols">${izquierda()}<main class="centro">${tiraDados()}${centro()}</main>${derecha()}</div></div>`;
       document.querySelectorAll('.col').forEach((c, i) => { c.scrollTop = col[i] || 0; });
       const n = document.querySelector('.escena'); if (n) n.scrollTop = y;
     }
@@ -269,6 +281,7 @@
     abrir: (v) => { U.antes = U.f; U.modal = v; if (v !== 'porque' && v !== 'calc') U.f = {}; quedo(); },
     cerrar: () => { U.modal = null; if (U.antes) { U.f = U.antes; U.antes = null; } quedo(); },
     zoom: (v) => { U.img = v; U.antes = U.antes || U.f; U.modal = 'zoom'; quedo(); },
+    regla: (v) => { U.antes = U.antes || U.f; U.regla = v; U.modal = 'reglas'; quedo(); },
     pantalla: (v) => { U.pantalla = v; dibujar(); }, volver: () => { U.pantalla = null; const d = U.f.dado; U.f = d === undefined ? {} : { dado: d }; dibujar(); },
     campo: (v) => { U.f[v] = !U.f[v]; quedo(); }, lugar: (v) => { U.f.lugar = v; quedo(); },
     elige: (v) => { U.f.sel = alterna(U.f.sel || [], v); quedo(); },

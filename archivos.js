@@ -156,6 +156,7 @@ self.ARCHIVOS = [
 "js/datos.js",
 "js/diagramas.js",
 "js/estado.js",
+"js/glosario.js",
 "js/hechos.js",
 "js/motor.js",
 "js/ordenes.js",
