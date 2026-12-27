@@ -1,0 +1,12 @@
+{
+  "name": "Guerra del Anillo · Queller",
+  "short_name": "Queller",
+  "description": "El bot Queller para jugar La Guerra del Anillo en solitario.",
+  "start_url": "./", "scope": "./", "display": "standalone", "orientation": "any", "lang": "es",
+  "background_color": "#17130f", "theme_color": "#7a2f1d",
+  "icons": [
+    {"src": "img/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "img/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "img/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

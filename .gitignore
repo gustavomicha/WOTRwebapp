@@ -1,0 +1,6 @@
+.claude/
+__pycache__/
+*.pyc
+Thumbs.db
+# recortes provisorios
+img/dados/[sl][0-9][0-9].webp
