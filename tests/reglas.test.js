@@ -80,7 +80,7 @@ test('Búsqueda: mínimos, máximos y casos de cada estrategia', () => {
   const S = W.nuevaPartida({ semilla: 3 }); S.fase = 'comunidad'; const n = () => W.decidirCaza(S).n;
   S.estrategia = 'M'; eq(n(), 0); S.recuperados = 1; eq(n(), 1); S.recuperados = 0; S.com.avance = 6; eq(n(), 2);
   S.com.companeros = []; eq(n(), 1); S.com.companeros = ['trancos', 'gimli', 'merry']; S.com.mordor = 2; eq(n(), 3);
-  S.com.mordor = null; S.estrategia = 'C'; eq(n(), 1); S.serv.saruman = 'juego'; eq(n(), 2); S.com.avance = 3; eq(W.decidirCaza(S).k, 'rutaBaluarte');
+  S.com.mordor = null; S.estrategia = 'C'; eq(n(), 1); S.serv.saruman = 'juego'; eq(n(), 2); S.com.avance = 3; eq(n(), 2); S.com.lugar = 'puertos'; S.com.avance = 0; eq(n(), 1);
 });
 test('cambio de estrategia: a Corrupción al robar, a Militar después de declarar', () => {
   let S = W.nuevaPartida({ semilla: 3 }); S.estrategia = 'M'; S.com.corrupcion = 1; W.iniciarTurno(S); eq(S.estrategia, 'C');
@@ -199,4 +199,11 @@ test('mapa: 105 regiones unidas, y objetivos y valores iniciales iguales a la ho
 test('mapa: desde dónde se entra en la región de la Comunidad sin alejarse', () => {
   const S = W.nuevaPartida({ semilla: 1 }); S.com.lugar = 'acebeda'; deq([...W.entranEnCom(S)].sort(), ['moria', 'quebradassur', 'tbnorte']);
   S.com.lugar = 'rivendel'; deq(W.entranEnCom(S), []);
+});
+test('mapa: la app contesta sola si el camino de la Comunidad pasa por un Baluarte de la Sombra', () => {
+  const S = W.nuevaPartida({ semilla: 1 }), r = (lugar, avance) => { S.com.lugar = lugar; S.com.avance = avance; return W.rutaPorBaluarte(S); };
+  eq(r('acebeda', 1), true); // Moria está al lado
+  eq(r('rivendel', 0), false); eq(r('rivendel', 1), true); // Moria está a 3 regiones de Rivendel
+  eq(r('moria', 0), true); eq(r('puertos', 0), false); eq(r('minastirith', 0), false); eq(r('minastirith', 1), true); // Minas Morgul está a 3
+  W.capturar(S, 'moria', 'PL'); eq(r('acebeda', 1), false); // Moria ya no es de la Sombra
 });

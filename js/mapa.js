@@ -54,6 +54,15 @@
     const mejor = (x) => { if (x === o) return { c: 0, r: [] }; return (memo[x] = memo[x] || V[x].filter((v) => a[v] === a[x] - 1).map((v) => { const m = mejor(v); return { c: m.c + nac(v), r: [v, ...m.r] }; }).sort((p, q) => p.c - q.c)[0]); };
     return { objetivo: o, dist: n, cerca, iguales, camino: mejor(k).r, pasos: V[k].filter((v) => a[v] === n - 1) };
   };
+  // ¿Algún camino más corto de la Comunidad a Mordor pasa por un Baluarte de la Sombra que está a 2 de Avance o menos, o que ya pasó?
+  // Cuenta desde la figura; Morannon y Minas Morgul, por donde se entra en Mordor, también son Baluartes del camino.
+  W.rutaPorBaluarte = function (S) {
+    const L = S.com.lugar; if (W.enMordor(S) || !V[L]) return undefined;
+    const d = W.distancias(L), fin = ['morannon', 'minasmorgul'], n = Math.min(...fin.map((k) => d[k]));
+    const metas = fin.filter((k) => d[k] === n).map((k) => W.distancias(k));
+    return Object.keys(W.ASENTAMIENTOS).some((b) => W.ASENTAMIENTOS[b].tipo === 'baluarte' && S.asent[b].dueno === 'S'
+      && d[b] <= S.com.avance + 2 && metas.some((m) => d[b] + m[b] === n));
+  };
   // Regiones vecinas a la Comunidad desde las que un ejército entra sin quedar más lejos de su objetivo más cercano (que puede pasar a ser otro).
   W.entranEnCom = function (S) {
     const L = S.com.lugar; if (!V[L]) return null;

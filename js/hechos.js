@@ -94,7 +94,7 @@
   def('bocaMovil', '¿Boca de Sauron está en un ejército móvil?', { ayuda: W.MOVIL });
 
   // --- Comunidad ---
-  def('rutaBaluarte', '¿El camino más corto de la Comunidad pasa por un Baluarte de la Sombra, y está a 2 de Avance o menos de él, o ya lo pasó?', { dep: ['lugarCom', 'avance', 'asentamientos'] });
+  def('rutaBaluarte', '¿El camino más corto de la Comunidad pasa por un Baluarte de la Sombra, y está a 2 de Avance o menos de él, o ya lo pasó?', { dep: ['lugarCom', 'avance', 'asentamientos'], auto: (S) => W.rutaPorBaluarte(S) });
   def('fueraMordor', '¿Con su Avance actual, la Comunidad sigue fuera de Mordor?', {
     dep: ['lugarCom', 'avance'], ayuda: 'Contá desde la figura tantas regiones como marca el Avance, hacia Morannon o Minas Morgul.',
     auto: (S) => (W.enMordor(S) ? false : S.com.avance === 0 || (S.com.lugar === 'rivendel' && S.com.avance <= 5) ? true : undefined),

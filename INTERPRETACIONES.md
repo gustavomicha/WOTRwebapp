@@ -35,7 +35,8 @@ Queller es de Quitch (CC BY-NC 4.0). La app sigue la versión 3.2, con las aclar
 14. **Cartas donde Queller no dice cómo elegir** (Clima Cruel, El Retorno del Rey Brujo, El Cuervo que Anuncia Tempestades, Embestida, Asalto Implacable). La regla 17 pide usar la lista de prioridades más parecida, después lo que convenga a la estrategia y por último el azar. La instrucción que muestra la app sigue esa idea.
 15. **Asedios:** la Sombra reduce una Élite para seguir solo si es Militar o la Comunidad está en Mordor, y si le conviene seguir.
 16. **Defensa con carta de Estrategia:** la lista ordena por Iniciativa solo las de Personaje. Con varias opciones, la app sortea.
+17. **Camino de la Comunidad por un Baluarte de la Sombra** (dados para la Búsqueda): la app lo calcula desde la última posición de la figura, hacia Morannon o Minas Morgul, que también cuentan. Si hay varios caminos igual de cortos, alcanza con que uno pase por un Baluarte.
 
 ## La app no lo hace sola
 
-17. **Tus cartas que bloquean a la Sombra** (regla 19): si una carta tuya sobre la mesa impide la acción, Queller primero tiene que sacarla. Resolvelo en la mesa y tocá «No se puede».
+18. **Tus cartas que bloquean a la Sombra** (regla 19): si una carta tuya sobre la mesa impide la acción, Queller primero tiene que sacarla. Resolvelo en la mesa y tocá «No se puede».
