@@ -99,7 +99,7 @@
     dep: ['lugarCom', 'avance'], ayuda: 'Contá desde la figura tantas regiones como marca el Avance, hacia Morannon o Minas Morgul.',
     auto: (S) => (W.enMordor(S) ? false : S.com.avance === 0 || (S.com.lugar === 'rivendel' && S.com.avance <= 5) ? true : undefined),
   });
-  def('entraRegionCom', '¿Un ejército de la Sombra puede entrar en la región de la Comunidad, que hoy no tiene ninguno, sin alejarse de su objetivo?', { dep: [...MAPA, 'lugarCom'] });
+  def('entraRegionCom', '¿Un ejército de la Sombra puede entrar en la región de la Comunidad, que hoy no tiene ninguno, sin alejarse de su objetivo?', { dep: [...MAPA, 'lugarCom'], auto: (S) => { const l = W.entranEnCom(S); return l && !l.length ? false : undefined; } });
   def('comJuntoSombra', '¿La Comunidad está junto a un Asentamiento de la Sombra, sin ejércitos de la Sombra en su región ni en las vecinas?', { dep: ['sombra', 'asentamientos', 'lugarCom'] });
 
   // --- Reclutar ---

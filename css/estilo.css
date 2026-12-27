@@ -104,6 +104,11 @@ button.marco:active { background: #e9e4d0; }
 .b.gr { flex: 1 1 8rem; }
 .term { font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; background: none; border: 0; padding: .2em 0; margin: -.2em 0; text-align: inherit; text-decoration: underline dotted var(--rojo) .1em; text-underline-offset: .2em; cursor: pointer; }
 .regla { font-size: 1.2rem; } .regla p { margin-bottom: .6rem; } .regla ol { padding-left: 1.6rem; margin-bottom: .6rem; }
+.objs { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 0 1.6rem; }
+.objs button { display: flex; gap: .5rem; align-items: baseline; padding: .5rem 0; border: 0; border-bottom: 1px solid #d5cfb9; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.objs span { flex: 1; } .objs b { color: #1d4f86; font-weight: 600; } .objs i { font-style: normal; min-width: 1.2rem; text-align: right; color: var(--rojo); }
+.obj { display: flex; align-items: center; gap: .9rem; flex-wrap: wrap; margin-bottom: .6rem; } .obj > div { display: flex; align-items: center; gap: .7rem; } .obj img { width: 4rem; } .obj div b { font: 1.7rem var(--t); } .obj p { margin: 0; font-size: 1.15rem; }
+.ruta { font-size: 1.15rem; line-height: 1.7; margin-bottom: .6rem; }
 .ayuda { font-size: 1.02rem; color: #4d4736; border-left: .2rem solid var(--oro2); padding: .1rem 0 .1rem .8rem; margin-bottom: .6rem; }
 .acciones { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.6rem, 1fr)); gap: .5rem; margin-top: .3rem; }
 .acciones .b { text-align: left; font-size: 1.1rem; padding: .45rem .8rem; min-height: 3.2rem; }

@@ -13,6 +13,7 @@ Botón «Instalar como app» en la portada o en el Menú (en iPhone/iPad: Safari
 - La app tira los Dados de Acción de la Sombra, asigna dados a la Búsqueda, maneja sus cartas y te dice qué hace en cada acción. Cuando algo depende del tablero, te lo pregunta.
 - La Búsqueda, los combates y tus cartas se resuelven en la mesa.
 - Las palabras subrayadas de las preguntas se tocan y explican la regla. «Reglas» abre el diccionario completo.
+- «Objetivos» dice, desde cualquier región, qué quiere conquistar un ejército de la Sombra, por dónde va y qué valor necesita.
 - Los marcadores de los costados se corrigen tocándolos. Se guarda sola y se puede deshacer.
 
 Las decisiones de reglas están en [INTERPRETACIONES.md](INTERPRETACIONES.md).

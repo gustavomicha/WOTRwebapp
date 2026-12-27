@@ -41,7 +41,7 @@
   let vistos = new Set();
   const gl = (t) => W.marcarTerminos(e(t), (k, m) => `<button class="term" data-a="regla" data-v="${k}">${m}</button>`, vistos);
   const prio = (t, l) => (l && l.length ? `<div class="prio"><h3>${t}</h3><ol>${l.map((x) => `<li>${gl(x)}</li>`).join('')}</ol></div>` : '');
-  const escena = (cls, cap, t, cuerpo, pie) => `<section class="escena ${cls}"><div class="cima"><div class="cap">${cap}</div>${cls === 'som' && !U.pantalla ? `<span>${calcular()}${porque()}</span>` : ''}</div><h2>${t}</h2>${cuerpo}<div class="pie">${pie}</div></section>`;
+  const escena = (cls, cap, t, cuerpo, pie) => `<section class="escena ${cls}"><div class="cima"><div class="cap">${cap}</div>${cls === 'som' && !U.pantalla ? `<span>${verObj()}${calcular()}${porque()}</span>` : ''}</div><h2>${t}</h2>${cuerpo}<div class="pie">${pie}</div></section>`;
   const parr = (l) => (l || []).map((x) => `<p>${gl(x)}</p>`).join('');
   const lug = (k, o = {}) => { const A = S.asent[k], D = W.region(k); return `<button class="ficha ${o.c || ''} ${A && A.dueno === 'S' && !o.sinColor ? 'som' : ''} ${A && A.asedio ? 'ase' : ''}" data-a="${o.a}" data-v="${k}">${A ? `<img src="img/lugares/${k}.webp" alt="">` : ''}<span>${e(D.n)}</span>${o.s ? `<small>${o.s}</small>` : ''}</button>`; };
 
@@ -98,12 +98,14 @@
   }
 
   const porque = () => b('abrir', '¿Por qué?', { v: 'porque', c: 'mini' });
-  const calcular = () => b('abrir', 'Calcular valores', { v: 'calc', c: 'mini' });
+  const calcular = () => b('abrir', 'Valores', { v: 'calc', c: 'mini' });
+  const verObj = () => b('objetivo', 'Objetivos', { v: '', c: 'mini' });
   function pregunta(p) {
     const cap = S.batalla ? `Batalla · ronda ${S.batalla.ronda}` : S.accion && S.accion.segundo ? gl('La Sombra observa · segundo movimiento') : 'La Sombra observa', prev = !S.batalla && S.previas ? S.previas[p.k] : undefined;
     const tit = gl(p.txt), nota = (t, x) => `<p class="ayuda"><b>${t}</b> ${gl(x)}</p>`;
     const ay = (S.accion && S.accion.segundo ? nota('Mismo dado.', 'El dado de Ejército mueve dos ejércitos. Falta el segundo, que tiene que ser otro.') : '') + (p.ayuda ? `<p class="ayuda">${gl(p.ayuda)}</p>` : '')
       + (S.batalla || p.forma === 'obj' || !/objetivo/.test(p.txt + (p.ayuda || '')) ? '' : nota('Objetivos hoy.', W.objetivosTexto(S)))
+      + (p.k === 'entraRegionCom' && W.entranEnCom(S) ? nota('Desde dónde.', `Sirve un ejército de la Sombra que esté en ${W.entranEnCom(S).map(nombre).join(', ').replace(/, ([^,]*)$/, ' o $1')}. Desde las otras regiones vecinas se alejaría.`) : '')
       + (S.turno === 1 && !S.batalla ? (p.k === 'fusion' ? nota('Tablero inicial.', W.INICIO.unir) : /móvil/.test(p.txt) ? nota('Tablero inicial.', W.INICIO.movil) : '') : '');
     if (p.junto) {
       const J = W.HECHOS[p.junto];
@@ -230,7 +232,26 @@
       if (g) return vent(g.t, `<div class="regla">${g.d.map(t).join('')}${g.ol ? `<ol>${g.ol.map((x) => `<li>${gl(x)}</li>`).join('')}</ol>` : ''}${(g.d2 || []).map(t).join('')}</div><div class="lista" style="margin-top:1rem">${b('regla', 'Todas las reglas', { v: '' })}</div>`);
       return vent('Diccionario de reglas', `<div class="fichas" style="grid-template-columns:repeat(auto-fill,minmax(15rem,1fr))">${Object.keys(W.GLOSARIO).sort((x, y) => W.GLOSARIO[x].t.localeCompare(W.GLOSARIO[y].t, 'es')).map((k) => b('regla', e(W.GLOSARIO[k].t), { v: k })).join('')}</div>`);
     },
-    menu: () => vent('Menú', `<div class="lista" style="flex-direction:column;align-items:stretch">${b('abrir', 'Valor de los ejércitos', { v: 'calc' })}${b('exportar', 'Guardar una copia de la partida')}${b('importar', 'Cargar una copia')}${b('pantallaCompleta', 'Pantalla completa')}${instalada() ? '' : b('instalar', 'Instalar como app')}${U.f.seguro ? b('nueva', 'Sí, abandonar esta partida', { c: 'p' }) : b('campo', 'Nueva partida', { v: 'seguro' })}</div><p class="gris" style="margin-top:1rem">Queller es de Quitch (CC BY-NC 4.0). Guerra del Anillo © Ares Games. Ilustraciones de John Howe. Ayuda no oficial para quienes tienen el juego.</p>`),
+    objetivos: () => {
+      const k = U.region, pals = (n) => `${n} ${n === 1 ? 'región' : 'regiones'}`;
+      vistos = new Set();
+      if (!k) {
+        const casa = [...ASE.filter((x) => W.ASENTAMIENTOS[x].bando === 'S'), ...Object.keys(W.VILLAS).filter((x) => W.VILLAS[x].bando === 'S'), 'gorgoroth'].sort((x, y) => nombre(x).localeCompare(nombre(y), 'es'));
+        const fila = (x) => { const o = W.objetivoDesde(S, x); return `<button data-a="objetivo" data-v="${x}"><span>${e(nombre(x))}</span><b>${o ? e(o.iguales.map(nombre).join(' o ')) : '—'}</b><i>${o ? o.dist : ''}</i></button>`; };
+        return vent('Objetivos de la Sombra', `<p>${gl('El objetivo de un ejército depende de dónde está. Tocá la región para ver el camino.')}</p><div class="prio"><h3>Tierras de la Sombra · objetivo · regiones</h3><div class="objs">${casa.map(fila).join('')}</div></div>${lugares('objetivo', (x) => !casa.includes(x))}`);
+      }
+      const o = W.objetivoDesde(S, k), pie = `<div class="prio"><h3>Si se mueve a…</h3><div class="lista">${W.VECINAS[k].map((x) => b('objetivo', e(nombre(x)), { v: x, c: 'ch' })).join('')}</div></div><div class="lista" style="margin-top:.8rem">${b('objetivo', 'Elegir otra región', { v: '' })}</div>`;
+      if (!o) return vent(e(nombre(k)), `<p>La Sombra no tiene objetivos.</p>${pie}`);
+      const N = (x) => W.region(x).nac, val = W.GUARNICION[o.objetivo], pas = o.camino.filter((x) => N(x));
+      const otros = o.cerca.filter((x) => !o.iguales.includes(x));
+      return vent(`Desde ${e(nombre(k))}`, `<div class="obj">${o.iguales.map((x) => `<div><img src="img/lugares/${x}.webp" alt=""><b>${e(nombre(x))}</b></div>`).join('<span>o</span>')}<p>${o.dist ? `A <b>${pals(o.dist)}</b>.` : 'Ya está en su objetivo: lo asedia.'}${o.iguales.length > 1 ? ' Empatan en todo: elegí al azar.' : ''}</p></div>
+        ${o.dist ? `<p class="ruta">${[k, ...o.camino].map((x) => `<span>${e(nombre(x))}</span>`).join(' → ')}</p>` : ''}
+        ${o.pasos.length > 1 ? `<p class="ayuda">También puede empezar por ${e(o.pasos.filter((x) => x !== o.camino[0]).map(nombre).join(' o '))}: es igual de corto.</p>` : ''}
+        ${val !== undefined ? `<p class="ayuda"><b>Valor que necesita: ${val}</b> con la guarnición inicial. Si cambiaste sus tropas, calculalo en «Valores».</p>` : ''}
+        ${otros.length ? `<p class="ayuda">${e(otros.map(nombre).join(' y '))} ${otros.length > 1 ? 'están' : 'está'} a la misma distancia, pero ${gl('Desempate entre objetivos').replace('Desempate', 'el desempate')} favorece a ${e(nombre(o.objetivo))}.</p>` : ''}
+        ${pas.length ? `<p class="ayuda">El camino pasa por tierras de otra Nación (${e([...new Set(pas.map((x) => W.NACIONES[N(x)].n))].join(', '))}). ${gl('Las unidades de otra Nación solo pueden entrar si están En Guerra.')}</p>` : ''}${pie}`);
+    },
+    menu: () => vent('Menú', `<div class="lista" style="flex-direction:column;align-items:stretch">${b('objetivo', 'Objetivos de la Sombra', { v: '' })}${b('abrir', 'Valor de los ejércitos', { v: 'calc' })}${b('exportar', 'Guardar una copia de la partida')}${b('importar', 'Cargar una copia')}${b('pantallaCompleta', 'Pantalla completa')}${instalada() ? '' : b('instalar', 'Instalar como app')}${U.f.seguro ? b('nueva', 'Sí, abandonar esta partida', { c: 'p' }) : b('campo', 'Nueva partida', { v: 'seguro' })}</div><p class="gris" style="margin-top:1rem">Queller es de Quitch (CC BY-NC 4.0). Guerra del Anillo © Ares Games. Ilustraciones de John Howe. Ayuda no oficial para quienes tienen el juego.</p>`),
   };
 
   // --- Dibujar ---
@@ -281,6 +302,7 @@
     abrir: (v) => { U.antes = U.f; U.modal = v; if (v !== 'porque' && v !== 'calc') U.f = {}; quedo(); },
     cerrar: () => { U.modal = null; if (U.antes) { U.f = U.antes; U.antes = null; } quedo(); },
     zoom: (v) => { U.img = v; U.antes = U.antes || U.f; U.modal = 'zoom'; quedo(); },
+    objetivo: (v) => { U.antes = U.antes || U.f; U.region = v; U.modal = 'objetivos'; $('modal').innerHTML = ''; quedo(); },
     regla: (v) => { U.antes = U.antes || U.f; U.regla = v; U.modal = 'reglas'; quedo(); },
     pantalla: (v) => { U.pantalla = v; dibujar(); }, volver: () => { U.pantalla = null; const d = U.f.dado; U.f = d === undefined ? {} : { dado: d }; dibujar(); },
     campo: (v) => { U.f[v] = !U.f[v]; quedo(); }, lugar: (v) => { U.f.lugar = v; quedo(); },

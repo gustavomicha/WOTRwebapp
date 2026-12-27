@@ -12,7 +12,7 @@
     objetivo: { t: 'Objetivo', re: 'objetivos?', d: [
       'Lo que cada ejército de la Sombra quiere conquistar. Es el más cercano, contando regiones, entre todos los Baluartes en manos de los Pueblos Libres (aunque su Nación esté pasiva) y sus Ciudades, solo si la Nación está activa. También cuenta un Baluarte de la Sombra que hayas conquistado.',
       (S) => `Los de hoy. ${W.objetivosTexto(S)}`,
-      'Si dos están a la misma distancia, mirá «Desempate entre objetivos».'] },
+      'El botón «Objetivos» te dice cuál es desde cualquier región y por dónde va. Si dos están a la misma distancia, mirá «Desempate entre objetivos».'] },
     desempate: { t: 'Desempate entre objetivos', re: 'Desempate entre objetivos', d: ['Cuando un ejército tiene dos objetivos a la misma distancia, elige en este orden:'], ol: [
       'Un Baluarte de la Sombra que hayas conquistado', 'Un ejército tuyo que crea una amenaza', 'Un Baluarte sin asediar: primero de una Nación En Guerra, después activa, después pasiva', 'Una Ciudad: primero de una Nación En Guerra, después activa', 'La guarnición de menor valor'] },
     cercano: { t: 'Distancia y camino más corto', re: 'más cercano|camino más corto|alejarse|alejar(?:te|lo)?|aleja', d: [
@@ -21,10 +21,10 @@
     movil: { t: 'Ejército móvil', re: 'ejércitos? móvil(?:es)?|no móvil|móvil(?:es)?', d: [
       'Un ejército de la Sombra es móvil si puede avanzar hacia su objetivo más cercano sin crear una amenaza y, además, cumple una de estas:'], ol: [
       'Su valor es igual o mayor que el del objetivo y el de todo lo que haya en el camino', 'Al sumarse a un asedio, hace que alcance para vencer', 'Llegó a las 10 unidades'],
-      d2: ['Para esta cuenta no sumes a Saruman, y tratá al objetivo como un Baluarte que se defiende. «Calcular valores» hace la suma.', (S) => (S.turno <= 1 ? W.INICIO.movil : '')] },
+      d2: ['Para esta cuenta no sumes a Saruman, y tratá al objetivo como un Baluarte que se defiende. «Valores» hace la suma.', (S) => (S.turno <= 1 ? W.INICIO.movil : '')] },
     valor: { t: 'Valor de un ejército', re: 'mayor valor|menor valor|valor', d: ['Se suma:'], ol: [
       'Puntos de golpe: 1 por cada Regular y 2 por cada Élite', 'Dados de combate: 1 por unidad, hasta 5', 'Liderazgo, hasta 5 o la cantidad de unidades, lo que sea menor', '1 más si defiende una Ciudad o una Fortificación'],
-      d2: ['Si defiende un Baluarte, se multiplica por 1,5 y se redondea hacia abajo (de los puntos de golpe, solo los de las cinco unidades más fuertes). En una salida, vale la mitad. «Calcular valores» lo hace solo.'] },
+      d2: ['Si defiende un Baluarte, se multiplica por 1,5 y se redondea hacia abajo (de los puntos de golpe, solo los de las cinco unidades más fuertes). En una salida, vale la mitad. «Valores» lo hace solo.'] },
     amenaza: { t: 'Amenaza', re: 'amenazas?', d: [W.HECHOS.amenaza.ayuda, 'La Sombra nunca hace un movimiento que cree una amenaza, salvo que la acerque a ella.'] },
     expuesto: { t: 'Objetivo expuesto', re: 'objetivos? expuestos?|expuestos?', d: [W.HECHOS.expuesto.ayuda] },
     guerra: { t: 'Nación En Guerra', re: '(?:Naci(?:ón|ones) )?En Guerra', d: [

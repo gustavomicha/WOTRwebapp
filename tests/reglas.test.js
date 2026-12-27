@@ -188,3 +188,15 @@ test('diccionario: marca los términos de las preguntas y todas sus claves exist
   for (const g of Object.values(W.GLOSARIO)) for (const x of [...g.d, ...(g.d2 || [])]) eq(/undefined|NaN/.test(typeof x === 'function' ? x(S) : x), false);
   ok(W.objetivosTexto(S).startsWith('Baluartes: ')); ok(!W.objetivosTexto(S).includes('Ciudades')); W.activarNacion(S, 'gondor'); ok(W.objetivosTexto(S).includes('Pelargir'));
 });
+test('mapa: 105 regiones unidas, y objetivos y valores iniciales iguales a la hoja de Queller', () => {
+  const S = W.nuevaPartida({ semilla: 1 }); eq(Object.keys(W.VECINAS).length, 105); eq(Object.keys(W.distancias('moria')).length, 105);
+  const G = W.GUARNICION; deq([G.rivendel, G.lorien, G.bosque, G.erebor, G.helm, G.puertos, G.minastirith, G.dolamroth], [10, 13, 9, 13, 3, 9, 15, 9]);
+  const hoja = { gundabad: 'bosque rivendel', tbnorte: 'lorien rivendel', dolguldur: 'bosque lorien', moria: 'lorien', orthanc: 'helm', tbsur: 'helm', rhunsur: 'erebor', baraddur: 'minastirith', nurn: 'minastirith', morannon: 'minastirith', minasmorgul: 'minastirith', umbar: 'minastirith', lejanoharad: 'minastirith' };
+  for (const [k, v] of Object.entries(hoja)) eq([...W.objetivoDesde(S, k).cerca].sort().join(' '), v, k);
+  eq(W.objetivoDesde(S, 'rhunnorte').objetivo, 'bosque'); eq(W.objetivoDesde(S, 'tbnorte').objetivo, 'rivendel');
+  W.activarNacion(S, 'gondor'); eq(W.objetivoDesde(S, 'umbar').objetivo, 'pelargir'); // como avisa la hoja
+});
+test('mapa: desde dónde se entra en la región de la Comunidad sin alejarse', () => {
+  const S = W.nuevaPartida({ semilla: 1 }); S.com.lugar = 'acebeda'; deq([...W.entranEnCom(S)].sort(), ['moria', 'quebradassur', 'tbnorte']);
+  S.com.lugar = 'rivendel'; deq(W.entranEnCom(S), []);
+});

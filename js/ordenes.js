@@ -30,6 +30,7 @@
   const NOTA_NAZGUL = 'Si el ejército sale de la región de la Comunidad y hay dados en la Búsqueda, dejá ahí un Nazgûl y un Regular (salvo que ataque, que ya no sea móvil sin ellos, o que el Avance la ponga en Mordor).';
   const conDado = (x) => (x.dado === 'C' ? [x.S.serv.saruman === 'juego' ? 'El ejército tiene que llevar un Nazgûl, un Servidor o una Élite de Isengard.' : 'El ejército tiene que llevar un Nazgûl o un Servidor.'] : []);
 
+  const desdeDonde = (S) => { const l = W.entranEnCom(S); return l && l.length ? [`Puede ser uno que esté en ${l.map((k) => W.region(k).n).join(', ').replace(/, ([^,]*)$/, ' o $1')}. Si hay más de uno, elegí al azar.`] : []; };
   const conLider = (x) => (x.dado === 'C' && !W.hayLider(x.S) ? null : {});
 
   // ---- Amenaza ----
@@ -69,7 +70,7 @@
         prio: ['Objetivo de una Nación En Guerra', 'No activa una Nación pasiva', 'No lleva una Nación a En Guerra', 'Ejército de mayor valor', 'No le corta el camino a otro ejército móvil', 'La región tiene a la Comunidad'] };
     },
   });
-  def('entrarRegionCom', { mueve: true, mapa: true, texto: () => ({ t: 'Llevá un ejército a la región de la Comunidad', p: ['Mové ahí un ejército que no se aleje de su objetivo: da una repetición en la Búsqueda.'] }) });
+  def('entrarRegionCom', { mueve: true, mapa: true, texto: (x) => ({ t: 'Llevá un ejército a la región de la Comunidad', p: ['Mové ahí un ejército que no se aleje de su objetivo: da una repetición en la Búsqueda.', ...desdeDonde(x.S)] }) });
   def('ocuparTodo', { mueve: true, mapa: true, texto: () => ({ t: 'Ocupá el Asentamiento vacío', p: ['Mové el ejército entero al Asentamiento sin tropas de la Nación En Guerra y marcá su control.'] }) });
   def('ocuparUna', { mueve: true, mapa: true, texto: () => ({ t: 'Ocupá el Asentamiento vacío con una unidad', p: ['Mové una sola unidad al Asentamiento sin tropas de la Nación En Guerra y marcá su control.'] }) });
   def('unir', { mueve: true, mapa: true, texto: () => ({ t: 'Uní dos ejércitos', p: ['Mové uno hacia el otro para formar un ejército móvil o de mayor valor.', NOTA_NAZGUL],
